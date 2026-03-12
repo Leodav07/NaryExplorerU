@@ -1,0 +1,14 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>images/file.png</file>
+        <file>images/folder.png</file>
+        <file>images/listmode.png</file>
+        <file>images/mediumicon_file.png</file>
+        <file>images/mediumicon_folder.png</file>
+        <file>images/smallicon_file.png</file>
+        <file>images/smallicon_folder.png</file>
+        <file>images/view-list.png</file>
+        <file>images/home.png</file>
+        <file>images/recycle-bin.png</file>
+    </qresource>
+</RCC>
