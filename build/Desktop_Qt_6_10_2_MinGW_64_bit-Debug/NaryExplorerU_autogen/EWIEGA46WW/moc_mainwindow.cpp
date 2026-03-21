@@ -59,7 +59,11 @@ template <> constexpr inline auto MainWindow::qt_create_metaobjectdata<qt_meta_t
         "on_recycleButton_clicked",
         "on_goToHome_clicked",
         "on_favoriteList_itemClicked",
-        "on_favoriteList_customContextMenuRequested"
+        "on_favoriteList_customContextMenuRequested",
+        "on_actionpaste_triggered",
+        "on_actioncopy_triggered",
+        "on_actioncut_triggered",
+        "on_searchButton_clicked"
     };
 
     QtMocHelpers::UintData qt_methods {
@@ -103,6 +107,14 @@ template <> constexpr inline auto MainWindow::qt_create_metaobjectdata<qt_meta_t
         QtMocHelpers::SlotData<void(const QPoint &)>(20, 2, QMC::AccessPrivate, QMetaType::Void, {{
             { 0x80000000 | 15, 16 },
         }}),
+        // Slot 'on_actionpaste_triggered'
+        QtMocHelpers::SlotData<void()>(21, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'on_actioncopy_triggered'
+        QtMocHelpers::SlotData<void()>(22, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'on_actioncut_triggered'
+        QtMocHelpers::SlotData<void()>(23, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'on_searchButton_clicked'
+        QtMocHelpers::SlotData<void()>(24, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -141,6 +153,10 @@ void MainWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         case 12: _t->on_goToHome_clicked(); break;
         case 13: _t->on_favoriteList_itemClicked((*reinterpret_cast<std::add_pointer_t<QListWidgetItem*>>(_a[1]))); break;
         case 14: _t->on_favoriteList_customContextMenuRequested((*reinterpret_cast<std::add_pointer_t<QPoint>>(_a[1]))); break;
+        case 15: _t->on_actionpaste_triggered(); break;
+        case 16: _t->on_actioncopy_triggered(); break;
+        case 17: _t->on_actioncut_triggered(); break;
+        case 18: _t->on_searchButton_clicked(); break;
         default: ;
         }
     }
@@ -165,14 +181,14 @@ int MainWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 15)
+        if (_id < 19)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 15;
+        _id -= 19;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 15)
+        if (_id < 19)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 15;
+        _id -= 19;
     }
     return _id;
 }

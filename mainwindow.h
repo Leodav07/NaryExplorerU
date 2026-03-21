@@ -8,6 +8,7 @@
 #include "HistoryNode.h"
 #include <QInputDialog>
 #include <QLabel>
+#include <QDragEnterEvent>
 
 using std::string;
 using std::vector;
@@ -48,9 +49,16 @@ public:
     void removeFavorite(OriginFile* file);
     bool copy(OriginFile* clipboard);
     void paste();
+    void pasteAuxiliar(OriginFile* nodeSource, OriginFile* destination);
     OriginFile* findFileInCurrentDir(string fileName);
     HistoryNode* addHistoryNode(OriginFile* node);
-
+    bool isCutting;
+    bool isChild(OriginFile* destination, OriginFile* dragged);
+    bool removeChildCut(OriginFile* childToRemove);
+    bool execMovement(OriginFile* fileToMove, OriginFile*folderDestination);
+    vector<OriginFile*> searchFileTree(OriginFile* startNode, string targetName);
+    bool eventFilter(QObject *obj, QEvent *event);
+    void displaySearchResults(const std::vector<OriginFile*>& results);
 private slots:
     void on_backButton_clicked();
 
@@ -82,6 +90,15 @@ private slots:
     void on_favoriteList_itemClicked(QListWidgetItem *item);
 
     void on_favoriteList_customContextMenuRequested(const QPoint &pos);
+
+    void on_actionpaste_triggered();
+
+    void on_actioncopy_triggered();
+
+    void on_actioncut_triggered();
+
+
+    void on_searchButton_clicked();
 
 private:
     Ui::MainWindow *ui;

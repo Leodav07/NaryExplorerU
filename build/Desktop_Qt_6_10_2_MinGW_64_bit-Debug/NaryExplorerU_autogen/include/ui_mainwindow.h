@@ -10,6 +10,7 @@
 #define UI_MAINWINDOW_H
 
 #include <QtCore/QVariant>
+#include <QtGui/QAction>
 #include <QtGui/QIcon>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QHBoxLayout>
@@ -27,6 +28,9 @@ QT_BEGIN_NAMESPACE
 class Ui_MainWindow
 {
 public:
+    QAction *actionpaste;
+    QAction *actioncopy;
+    QAction *actioncut;
     QWidget *centralwidget;
     QVBoxLayout *verticalLayout_6;
     QVBoxLayout *verticalLayout;
@@ -37,7 +41,8 @@ public:
     QPushButton *backButton;
     QPushButton *ForwardButton;
     QLineEdit *pathLineTool;
-    QPushButton *goButton_2;
+    QLineEdit *searchLine;
+    QPushButton *searchButton;
     QHBoxLayout *horizontalLayout_5;
     QWidget *widget_13;
     QWidget *widget_14;
@@ -69,6 +74,15 @@ public:
         if (MainWindow->objectName().isEmpty())
             MainWindow->setObjectName("MainWindow");
         MainWindow->resize(1169, 725);
+        actionpaste = new QAction(MainWindow);
+        actionpaste->setObjectName("actionpaste");
+        actionpaste->setMenuRole(QAction::MenuRole::NoRole);
+        actioncopy = new QAction(MainWindow);
+        actioncopy->setObjectName("actioncopy");
+        actioncopy->setMenuRole(QAction::MenuRole::NoRole);
+        actioncut = new QAction(MainWindow);
+        actioncut->setObjectName("actioncut");
+        actioncut->setMenuRole(QAction::MenuRole::NoRole);
         centralwidget = new QWidget(MainWindow);
         centralwidget->setObjectName("centralwidget");
         verticalLayout_6 = new QVBoxLayout(centralwidget);
@@ -109,16 +123,24 @@ public:
 
         pathLineTool = new QLineEdit(centralwidget);
         pathLineTool->setObjectName("pathLineTool");
+        pathLineTool->setEnabled(false);
 
         horizontalLayout_2->addWidget(pathLineTool);
 
-        goButton_2 = new QPushButton(centralwidget);
-        goButton_2->setObjectName("goButton_2");
+        searchLine = new QLineEdit(centralwidget);
+        searchLine->setObjectName("searchLine");
+
+        horizontalLayout_2->addWidget(searchLine);
+
+        searchButton = new QPushButton(centralwidget);
+        searchButton->setObjectName("searchButton");
         QIcon icon4(QIcon::fromTheme(QIcon::ThemeIcon::MailSend));
-        goButton_2->setIcon(icon4);
+        searchButton->setIcon(icon4);
 
-        horizontalLayout_2->addWidget(goButton_2);
+        horizontalLayout_2->addWidget(searchButton);
 
+        horizontalLayout_2->setStretch(4, 2);
+        horizontalLayout_2->setStretch(5, 1);
 
         verticalLayout_3->addLayout(horizontalLayout_2);
 
@@ -296,11 +318,23 @@ public:
     void retranslateUi(QMainWindow *MainWindow)
     {
         MainWindow->setWindowTitle(QCoreApplication::translate("MainWindow", "MainWindow", nullptr));
+        actionpaste->setText(QCoreApplication::translate("MainWindow", "paste", nullptr));
+#if QT_CONFIG(shortcut)
+        actionpaste->setShortcut(QCoreApplication::translate("MainWindow", "Ctrl+V", nullptr));
+#endif // QT_CONFIG(shortcut)
+        actioncopy->setText(QCoreApplication::translate("MainWindow", "copy", nullptr));
+#if QT_CONFIG(shortcut)
+        actioncopy->setShortcut(QCoreApplication::translate("MainWindow", "Ctrl+C", nullptr));
+#endif // QT_CONFIG(shortcut)
+        actioncut->setText(QCoreApplication::translate("MainWindow", "cut", nullptr));
+#if QT_CONFIG(shortcut)
+        actioncut->setShortcut(QCoreApplication::translate("MainWindow", "Ctrl+X", nullptr));
+#endif // QT_CONFIG(shortcut)
         goToHome->setText(QString());
         goToFatherButton_2->setText(QString());
         backButton->setText(QString());
         ForwardButton->setText(QString());
-        goButton_2->setText(QString());
+        searchButton->setText(QString());
         listModeButton->setText(QString());
         iconlistButton->setText(QString());
         bigiconButton->setText(QString());

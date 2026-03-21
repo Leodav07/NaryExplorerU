@@ -20,7 +20,7 @@
       <item>
        <layout class="QVBoxLayout" name="verticalLayout_3">
         <item>
-         <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="0,0,0,0,2,1,0">
           <item>
            <widget class="QPushButton" name="goToHome">
             <property name="text">
@@ -62,10 +62,17 @@
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="pathLineTool"/>
+           <widget class="QLineEdit" name="pathLineTool">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+           </widget>
           </item>
           <item>
-           <widget class="QPushButton" name="goButton_2">
+           <widget class="QLineEdit" name="searchLine"/>
+          </item>
+          <item>
+           <widget class="QPushButton" name="searchButton">
             <property name="text">
              <string/>
             </property>
@@ -259,6 +266,39 @@
     </item>
    </layout>
   </widget>
+  <action name="actionpaste">
+   <property name="text">
+    <string>paste</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+V</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="actioncopy">
+   <property name="text">
+    <string>copy</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+C</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="actioncut">
+   <property name="text">
+    <string>cut</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+X</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>

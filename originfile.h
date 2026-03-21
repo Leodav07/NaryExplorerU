@@ -3,7 +3,10 @@
 #include <string>
 #include <vector>
 #include <QDateTime>
+#include <fstream>
 
+using std::ofstream;
+using std::ifstream;
 using std::string;
 using std::vector;
 
@@ -32,6 +35,7 @@ public:
     bool getIsDirectory();
 
     OriginFile* getParent();
+    void setParent(OriginFile* parent);
     vector<OriginFile*>& getChildren();
 
     OriginFile* getOldParent();
@@ -45,8 +49,15 @@ public:
     long getSize();
     QString getSizeString(long bytes);
 
+    void serialize(ofstream& out);
+    void deserialize(ifstream& in);
+    string getPath();
+
+    string oldParentPath = "";
+    string getOldParentPath();
+
     ~OriginFile();
 
 };
-
+Q_DECLARE_METATYPE(OriginFile*)
 #endif // ORIGINFILE_H
