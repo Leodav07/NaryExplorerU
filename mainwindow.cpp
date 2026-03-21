@@ -429,34 +429,6 @@ void MainWindow::on_listWidget_itemDoubleClicked(QListWidgetItem *item)
 }
 
 
-void MainWindow::on_createFileButton_clicked()
-{
-    TextEditor editor(this);
-
-    if(editor.exec() == QDialog::Accepted){
-        bool ok;
-        QString fileName = QInputDialog::getText(this, "New File", "File name", QLineEdit::Normal, "", &ok);
-
-        if(ok && !fileName.isEmpty()) {
-            string content = editor.getText();
-            createFile(fileName.toStdString(), content);
-            refreshWindow();
-        }
-
-
-    }
-}
-
-
-void MainWindow::on_createDirButton_clicked()
-{
-    bool ok;
-    QString dirName = QInputDialog::getText(this, "New Directory", "Directory Name:", QLineEdit::Normal, "New Directory", &ok);
-    if(ok && !dirName.isEmpty()){
-        createDir(dirName.toStdString());
-        refreshWindow();
-    }
-}
 
 
 
@@ -538,10 +510,26 @@ void MainWindow::on_listWidget_itemClicked(QListWidgetItem *item)
         else if (selected->getIsDirectory()) iconPath = ":/icons/images/folder.png";
         else iconPath = ":/icons/images/file.png";
 
-        QString info = "Name: " + QString::fromStdString(selected->getName()) + "\n";
-        info += "Type: " + QString(selected->getIsDirectory() ? "Directory" : "File") + "\n";
-        info += "Date/Time: " + selected->getDateTime();
-        ui->plainTextEdit_2->setPlainText(info);
+        QString info = "Name: " + QString::fromStdString(selected->getName()) + "<br>";
+        info += "Type: " + QString(selected->getIsDirectory() ? "Directory" : "File") + "<br>";
+
+        long bytes = selected->getSize();
+        QString sizeStr = (bytes < 1024) ? QString::number(bytes) + " B" : QString::number(bytes/1024.0, 'f', 2) + " KB";
+        info += "Size: " + sizeStr + "<br>";
+
+        if (selected->getIsDirectory()) {
+            info += "Items: " + QString::number(selected->getChildren().size()) + " elements<br>";
+        }
+
+        info += "Created: " + selected->getDateTime() + "<br>";
+        if (!selected->getIsDirectory()) {
+            info += "Modified: " + selected->getModDateTime() + "<br>";
+        }
+
+        info += "Path: " + selected->getPath() + "<br>";
+
+       ui->plainTextEdit_2->setPlainText(info.replace("<br>", "\n"));
+
     }
 
     if (!iconPath.isEmpty()) {

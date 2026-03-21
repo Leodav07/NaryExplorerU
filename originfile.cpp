@@ -6,6 +6,7 @@ OriginFile::OriginFile(string name, bool isDirectory, OriginFile* parent) {
     this->parent = parent;
     this->content =  "";
     creationDate = QDateTime::currentDateTime();
+    this->modificationDate = QDateTime::currentDateTime();
 }
 
 string OriginFile::getName(){
@@ -22,6 +23,10 @@ string OriginFile::getContent(){
 
 void OriginFile::setContent(string newContent){
     this->content = newContent;
+    this->modificationDate = QDateTime::currentDateTime();
+}
+QString OriginFile::getModDateTime() {
+    return modificationDate.toString("dd/MM/yyyy hh:mm ap");
 }
 
 bool OriginFile::getIsDirectory(){
@@ -104,6 +109,12 @@ void OriginFile::serialize(ofstream& out){
     out.write(reinterpret_cast<const char*>(&dateSize), sizeof(dateSize));
     out.write(dateStr.c_str(), dateSize);
 
+    string modDateStr = getModDateTime().toStdString();
+    size_t modDateSize = modDateStr.size();
+    out.write(reinterpret_cast<const char*>(&modDateSize), sizeof(modDateSize));
+    out.write(modDateStr.c_str(), modDateSize);
+
+
     if (!isDirectory) {
         size_t contentSize = content.size();
         out.write(reinterpret_cast<const char*>(&contentSize), sizeof(contentSize));
@@ -140,12 +151,15 @@ void OriginFile::deserialize(ifstream& in){
 
     size_t dateSize;
     in.read(reinterpret_cast<char*>(&dateSize), sizeof(dateSize));
-    std::string dateStr(dateSize, ' ');
+    string dateStr(dateSize, ' ');
     in.read(&dateStr[0], dateSize);
+    this->creationDate = QDateTime::fromString(QString::fromStdString(dateStr), "dd/MM/yyyy hh:mm ap");
 
-    QString qDateStr = QString::fromStdString(dateStr);
-
-    this->creationDate = QDateTime::fromString(qDateStr, "dd/MM/yyyy hh:mm ap");
+    size_t modDateSize;
+    in.read(reinterpret_cast<char*>(&modDateSize), sizeof(modDateSize));
+    string modStr(modDateSize, ' ');
+    in.read(&modStr[0], modDateSize);
+    this->modificationDate = QDateTime::fromString(QString::fromStdString(modStr), "dd/MM/yyyy hh:mm ap");
 
     if (!isDirectory) {
         size_t contentSize;

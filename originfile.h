@@ -21,6 +21,7 @@ private:
     OriginFile* parent;
     OriginFile* oldParent = nullptr;
     vector<OriginFile*> children;
+    QDateTime modificationDate;
 
 public:
 
@@ -45,7 +46,7 @@ public:
     OriginFile* searchFileDir(string fileDirName);
 
     QString getDateTime();
-
+    QString getModDateTime();
     long getSize();
     QString getSizeString(long bytes);
 

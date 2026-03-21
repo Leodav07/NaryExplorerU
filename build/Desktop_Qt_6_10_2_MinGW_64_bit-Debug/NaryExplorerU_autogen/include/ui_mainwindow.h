@@ -73,7 +73,7 @@ public:
     {
         if (MainWindow->objectName().isEmpty())
             MainWindow->setObjectName("MainWindow");
-        MainWindow->resize(1169, 725);
+        MainWindow->resize(974, 590);
         actionpaste = new QAction(MainWindow);
         actionpaste->setObjectName("actionpaste");
         actionpaste->setMenuRole(QAction::MenuRole::NoRole);
@@ -123,7 +123,8 @@ public:
 
         pathLineTool = new QLineEdit(centralwidget);
         pathLineTool->setObjectName("pathLineTool");
-        pathLineTool->setEnabled(false);
+        pathLineTool->setEnabled(true);
+        pathLineTool->setReadOnly(true);
 
         horizontalLayout_2->addWidget(pathLineTool);
 
@@ -288,6 +289,11 @@ public:
 
         plainTextEdit_2 = new QPlainTextEdit(centralwidget);
         plainTextEdit_2->setObjectName("plainTextEdit_2");
+        QFont font1;
+        font1.setFamilies({QString::fromUtf8("Microsoft PhagsPa")});
+        font1.setPointSize(11);
+        plainTextEdit_2->setFont(font1);
+        plainTextEdit_2->setReadOnly(true);
 
         verticalLayout_5->addWidget(plainTextEdit_2);
 

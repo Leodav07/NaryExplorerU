@@ -66,10 +66,6 @@ private slots:
 
     void on_listWidget_itemDoubleClicked(QListWidgetItem *item);
 
-    void on_createFileButton_clicked();
-
-    void on_createDirButton_clicked();
-
     void on_iconlistButton_clicked();
 
     void on_listModeButton_clicked();

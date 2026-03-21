@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1169</width>
-    <height>725</height>
+    <width>974</width>
+    <height>590</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -64,7 +64,10 @@
           <item>
            <widget class="QLineEdit" name="pathLineTool">
             <property name="enabled">
-             <bool>false</bool>
+             <bool>true</bool>
+            </property>
+            <property name="readOnly">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
@@ -256,7 +259,17 @@
            </widget>
           </item>
           <item>
-           <widget class="QPlainTextEdit" name="plainTextEdit_2"/>
+           <widget class="QPlainTextEdit" name="plainTextEdit_2">
+            <property name="font">
+             <font>
+              <family>Microsoft PhagsPa</family>
+              <pointsize>11</pointsize>
+             </font>
+            </property>
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </item>
