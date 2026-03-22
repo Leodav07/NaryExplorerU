@@ -59,6 +59,11 @@ public:
     vector<OriginFile*> searchFileTree(OriginFile* startNode, string targetName);
     bool eventFilter(QObject *obj, QEvent *event);
     void displaySearchResults(const std::vector<OriginFile*>& results);
+    bool isValidName(QString newName, OriginFile* parent);
+    string verifyName(string fileName, OriginFile* parent);
+    OriginFile* findByPath(string path);
+    bool isInRecycleBin(OriginFile* file);
+    bool isValidFileName(const QString &name);
 private slots:
     void on_backButton_clicked();
 

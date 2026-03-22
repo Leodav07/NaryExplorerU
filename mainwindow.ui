@@ -186,11 +186,32 @@
            <widget class="QListWidget" name="favoriteList"/>
           </item>
           <item>
-           <widget class="QPushButton" name="recycleButton">
-            <property name="text">
-             <string>Recycle Bin</string>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,0">
+            <item>
+             <widget class="QPushButton" name="recycleButton">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset theme="QIcon::ThemeIcon::EditDelete"/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label">
+              <property name="font">
+               <font>
+                <family>Microsoft PhagsPa</family>
+                <pointsize>12</pointsize>
+                <bold>true</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>Recycle Bin</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
          </layout>
         </item>
@@ -225,6 +246,12 @@
           </property>
           <property name="showDropIndicator" stdset="0">
            <bool>true</bool>
+          </property>
+          <property name="dragEnabled">
+           <bool>true</bool>
+          </property>
+          <property name="dragDropMode">
+           <enum>QAbstractItemView::DragDropMode::DragDrop</enum>
           </property>
           <property name="resizeMode">
            <enum>QListView::ResizeMode::Fixed</enum>

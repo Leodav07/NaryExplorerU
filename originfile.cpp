@@ -15,6 +15,8 @@ string OriginFile::getName(){
 
 void OriginFile::setName(string newName){
     this->name = newName;
+    this->modificationDate = QDateTime::currentDateTime();
+
 }
 
 string OriginFile::getContent(){

@@ -460,7 +460,6 @@ C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/mainwindow.h
  mdp:C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/NaryExplorerU_autogen/moc_predefs.h
  mdp:C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/mainwindow.h
  mdp:C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/originfile.h
-C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/file.h
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/texteditor.h
  mmc:Q_OBJECT
  mdp:C:/Qt/6.10.2/mingw_64/include/QtCore/q17memory.h
@@ -838,12 +837,13 @@ C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/texteditor.h
  mdp:C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h
  mdp:C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/NaryExplorerU_autogen/moc_predefs.h
  mdp:C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/texteditor.h
+C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/file.h
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/main.cpp
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/mainwindow.cpp
  uic:./ui_mainwindow.h
-C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/file.cpp
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/texteditor.cpp
  uic:ui_texteditor.h
+C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/file.cpp
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/directory.h
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/directory.cpp
 C:/Users/hnleo/OneDrive/Documentos/NaryExplorerU/HistoryNode.h

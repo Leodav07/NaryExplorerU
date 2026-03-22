@@ -8,6 +8,8 @@
 #include <QMimeData>
 #include <queue>
 #include <QMessageBox>
+#include <sstream>
+#include <QRegularExpression>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -20,6 +22,21 @@ MainWindow::MainWindow(QWidget *parent)
 
         root->deserialize(archive);
         recycleBin->deserialize(archive);
+        size_t favCount = 0;
+        if (archive.read(reinterpret_cast<char*>(&favCount), sizeof(favCount))) {
+            for (size_t i = 0; i < favCount; ++i) {
+                size_t pathSize;
+                archive.read(reinterpret_cast<char*>(&pathSize), sizeof(pathSize));
+                string path(pathSize, ' ');
+                archive.read(&path[0], pathSize);
+
+                OriginFile* found = findByPath(path);
+                if (found) {
+                    favorites.push_back(found);
+                }
+            }
+        }
+        refreshFavorite();
         archive.close();
     }
     ui->listWidget->installEventFilter(this);
@@ -27,17 +44,18 @@ MainWindow::MainWindow(QWidget *parent)
     ui->listWidget->setGridSize(QSize());
     ui->listWidget->setViewMode(QListView::ListMode);
     ui->listWidget->setFlow(QListView::TopToBottom);
-    ui->listWidget->setMovement(QListView::Free);
+    ui->listWidget->setMovement(QListView::Static);
     ui->listWidget->setDragDropMode(QAbstractItemView::DragDrop);
     ui->listWidget->setIconSize(QSize(24, 24));
-    ui->listWidget->setDragEnabled(true);
-    ui->listWidget->setAcceptDrops(true);
-    ui->listWidget->setDropIndicatorShown(true);
+    ui->listWidget->setDragDropMode(QAbstractItemView::DragDrop);
     ui->listWidget->setDefaultDropAction(Qt::MoveAction);
+    ui->listWidget->setDragDropOverwriteMode(false);
+    ui->listWidget->setAcceptDrops(true);
+    ui->listWidget->setDragEnabled(true);
+    ui->listWidget->setDropIndicatorShown(false);
     ui->listWidget->addAction(ui->actioncopy);
     ui->listWidget->addAction(ui->actionpaste);
     ui->listWidget->addAction(ui->actioncut);
-    ui->listWidget->setDragDropOverwriteMode(true);
     ui->listWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->favoriteList->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -58,13 +76,55 @@ MainWindow::~MainWindow()
         root->serialize(archive);
         recycleBin->serialize(archive);
 
+        size_t favCount = favorites.size();
+        archive.write(reinterpret_cast<const char*>(&favCount), sizeof(favCount));
+
+        for (OriginFile* fav : favorites) {
+            string path = fav->getPath();
+            size_t pathSize = path.size();
+            archive.write(reinterpret_cast<const char*>(&pathSize), sizeof(pathSize));
+            archive.write(path.c_str(), pathSize);
+        }
         archive.close();
     }
     delete ui;
 }
 
+bool MainWindow::isInRecycleBin(OriginFile* file) {
+    OriginFile* temp = file;
+    while (temp != nullptr) {
+        if (temp == recycleBin) {
+            return true;
+        }
+        temp = temp->getParent();
+    }
+    return false;
+}
 
+OriginFile* MainWindow::findByPath(string path) {
+    std::stringstream ss(path);
+    string segment;
+    OriginFile* current = root;
 
+    std::getline(ss, segment, '/');
+
+    while (std::getline(ss, segment, '/')) {
+        if (segment.empty()) continue;
+
+        bool foundChild = false;
+        for (OriginFile* child : current->getChildren()) {
+            if (child->getName() == segment) {
+                current = child;
+                foundChild = true;
+                break;
+            }
+        }
+
+        if (!foundChild) return nullptr;
+    }
+
+    return current;
+}
 
 void MainWindow::refreshWindow() {
 
@@ -120,10 +180,17 @@ void MainWindow::refreshFavorite(){
      ui->favoriteList->clear();
 
     for (OriginFile* of : favorites) {
+         if (isInRecycleBin(of)) {
+             continue;
+         }
+
         QListWidgetItem* item = new QListWidgetItem(QString::fromStdString(of->getName()));
 
         QIcon icon;
         icon = QIcon(":/icons/images/folder.png");
+
+        QVariant data = QVariant::fromValue(of);
+        item->setData(Qt::UserRole, data);
 
         item->setIcon(icon);
 
@@ -208,6 +275,59 @@ bool MainWindow::createFile(string fileName, string fileContent){
 
 }
 
+bool MainWindow::isValidFileName(const QString &name) {
+    if (name.trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Error", "The name can't be empty or contain only spaces.");
+        return false;
+    }
+
+    if (name == "." || name == "..") {
+        QMessageBox::warning(this, "Error", "The name '.' and '..' are invalid.");
+        return false;
+    }
+
+    if (name.toLower().endsWith(".txt")) {
+        QMessageBox::warning(this, "Error", "Do not include '.txt' in the name.");
+        return false;
+    }
+
+    QRegularExpression re("[\\\\/:*?\"<>|]");
+    QRegularExpressionMatch match = re.match(name);
+
+    if (match.hasMatch()) {
+        QMessageBox::warning(this, "Error", "The name contains invalid characters: \\ / : * ? \" < > |");
+        return false;
+    }
+
+    return true;
+}
+
+string MainWindow::verifyName(string fileName, OriginFile* parent) {
+    QString fullFileName = QString::fromStdString(fileName);
+    int lastDot = fullFileName.lastIndexOf('.');
+
+    QString baseName;
+    QString extension;
+
+    if (lastDot != -1 && lastDot > 0) {
+        baseName = fullFileName.left(lastDot);
+        extension = fullFileName.mid(lastDot);
+    } else {
+        baseName = fullFileName;
+        extension = "";
+    }
+
+    int n = 0;
+    QString finalName = fullFileName;
+
+    while (parent->searchFileDir(finalName.toStdString()) != nullptr) {
+        n++;
+        finalName = baseName + " (" + QString::number(n) + ")" + extension;
+    }
+
+    return finalName.toStdString();
+}
+
 bool MainWindow::removeChild(OriginFile* childToRemove){
     if(childToRemove == nullptr) return false;
     OriginFile* actualParent = childToRemove->getParent();
@@ -223,11 +343,12 @@ bool MainWindow::removeChild(OriginFile* childToRemove){
     if(cont < actualParent->getChildren().size()){
 
     childToRemove->setOldParent(actualParent);
-        //ojo aqui
+    childToRemove->setParent(recycleBin);
     recycleBin->addChild(childToRemove);
 
     actualParent->getChildren().erase(actualParent->getChildren().begin() + cont);
     refreshWindow();
+    refreshFavorite();
     return true;
     }else{
         return false;
@@ -252,6 +373,7 @@ bool MainWindow::removeChildCut(OriginFile* childToRemove){
 
         actualParent->getChildren().erase(actualParent->getChildren().begin() + cont);
         refreshWindow();
+        refreshFavorite();
         return true;
     }else{
         return false;
@@ -293,12 +415,15 @@ bool MainWindow::restore(OriginFile* childToRestore) {
     }
 
     if(found){
+        string safeName = verifyName(childToRestore->getName(), destination);
+        childToRestore->setName(safeName);
         childToRestore->setParent(destination);
         childToRestore->setOldParent(nullptr);
         destination->addChild(childToRestore);
         recycleBin->getChildren().erase(recycleBin->getChildren().begin() + cont);
 
         refreshWindow();
+        refreshFavorite();
         return true;
     }
 
@@ -513,9 +638,17 @@ void MainWindow::on_listWidget_itemClicked(QListWidgetItem *item)
         QString info = "Name: " + QString::fromStdString(selected->getName()) + "<br>";
         info += "Type: " + QString(selected->getIsDirectory() ? "Directory" : "File") + "<br>";
 
-        long bytes = selected->getSize();
-        QString sizeStr = (bytes < 1024) ? QString::number(bytes) + " B" : QString::number(bytes/1024.0, 'f', 2) + " KB";
-        info += "Size: " + sizeStr + "<br>";
+        double bytes = static_cast<double>(selected->getSize());
+        static const char* units[] = {"B", "KB", "MB", "GB", "TB"};
+        int i = 0;
+
+        while (bytes >= 1024 && i < 4) {
+            bytes /= 1024.0;
+            i++;
+        }
+        QString sizeStr = (i == 0) ? QString::number(bytes, 'f', 0) + " " + units[i]: QString::number(bytes, 'f', 2) + " " + units[i];
+
+        info += "Size: " + sizeStr + "\n";
 
         if (selected->getIsDirectory()) {
             info += "Items: " + QString::number(selected->getChildren().size()) + " elements<br>";
@@ -550,6 +683,8 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
     QAction *actionRestore = new QAction("Restore", this);
     QAction *actionDeletePerm = new QAction("Delete Permanently", this);
     QAction *actionFavorite = new QAction("Add to Favorites", this);
+    QAction *actionRename = new QAction("Rename ", this);
+
 
 
     if(clickedItem == nullptr){
@@ -562,6 +697,7 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
         actionRestore->setEnabled(false);
         actionDeletePerm->setEnabled(false);
         actionFavorite->setEnabled(false);
+        actionRename->setEnabled(false);
         }else{
             actionCreate->setEnabled(false);
             actionCreateDir->setEnabled(false);
@@ -571,6 +707,8 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
             actionRestore->setEnabled(false);
             actionDeletePerm->setEnabled(false);
             actionFavorite->setEnabled(false);
+            actionRename->setEnabled(false);
+
         }
 
     }else{
@@ -582,6 +720,7 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
         actionDelete->setEnabled(true);
         actionRestore->setEnabled(false);
         actionDeletePerm->setEnabled(false);
+        actionRename->setEnabled(true);
 
         string fileName = clickedItem->text().toStdString();
         OriginFile* selected = findFileInCurrentDir(fileName);
@@ -596,6 +735,7 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
             actionRestore->setEnabled(true);
             actionDeletePerm->setEnabled(true);
             actionFavorite->setEnabled(false);
+            actionRename->setEnabled(false);
 
         }
     }
@@ -604,6 +744,7 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
     contextMenu.addAction(actionCreateDir);
     contextMenu.addAction(actionCopy);
     contextMenu.addAction(actionPaste);
+    contextMenu.addAction(actionRename);
     contextMenu.addAction(actionDelete);
     contextMenu.addAction(actionRestore);
     contextMenu.addAction(actionDeletePerm);
@@ -614,27 +755,40 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
 
     if(selectedAction == actionCreate){
         TextEditor editor(this);
-
-        if(editor.exec() == QDialog::Accepted){
+        if (editor.exec() == QDialog::Accepted) {
             bool ok;
-            QString fileName = QInputDialog::getText(this, "New File", "File name", QLineEdit::Normal, "", &ok);
+            QString fileName;
+            bool nameIsValid = false;
 
-            if(ok && !fileName.isEmpty()) {
-                string content = editor.getText();
-                createFile(fileName.toStdString(), content);
-                refreshWindow();
+            while (!nameIsValid) {
+                fileName = QInputDialog::getText(this, "New File", "File name:", QLineEdit::Normal, "", &ok);
+
+                if (!ok) break;
+
+                if (isValidFileName(fileName)) {
+                    string content = editor.getText();
+                    createFile(fileName.toStdString(), content);
+                    refreshWindow();
+                    nameIsValid = true;
+                }
             }
-
-
         }
     }
 
     if(selectedAction == actionCreateDir){
         bool ok;
-        QString dirName = QInputDialog::getText(this, "New Directory", "Directory Name:", QLineEdit::Normal, "New Directory", &ok);
-        if(ok && !dirName.isEmpty()){
-            createDir(dirName.toStdString());
-            refreshWindow();
+        QString dirName;
+        bool nameIsValid = false;
+
+        while (!nameIsValid) {
+            dirName = QInputDialog::getText(this, "New Directory", "Directory name:", QLineEdit::Normal, "New Directory", &ok);
+
+            if (!ok) break;
+            if (isValidFileName(dirName)) {
+                createDir(dirName.toStdString());
+                refreshWindow();
+                nameIsValid = true;
+            }
         }
     }
 
@@ -693,6 +847,33 @@ void MainWindow::on_listWidget_customContextMenuRequested(const QPoint &pos)
             refreshFavorite();
         }
 
+        }
+    }
+    if(selectedAction == actionRename){
+        bool ok;
+        string fileName = clickedItem->text().toStdString();
+        OriginFile* selected = findFileInCurrentDir(fileName);
+        QString newName = QInputDialog::getText(this, "Rename","New Name:", QLineEdit::Normal,QString::fromStdString(selected->getName()), &ok);
+
+        if(!selected->getIsDirectory()){
+        if(!newName.endsWith(".txt")){
+            newName += ".txt";
+        }
+        }
+        if (ok && !newName.isEmpty()) {
+            if (newName.toStdString() == selected->getName()) {
+                return;
+            }
+
+            if (isValidName(newName, currentDirectory)) {
+                selected->setName(newName.toStdString());
+
+
+                refreshWindow();
+                refreshFavorite();
+            } else {
+                QMessageBox::warning(this, "Error", "The name already exists or is invalid.");
+            }
         }
     }
 }
@@ -799,18 +980,17 @@ HistoryNode* MainWindow::addHistoryNode(OriginFile* node){
 
 void MainWindow::on_favoriteList_itemClicked(QListWidgetItem *item)
 {
-    string fileName = item->text().toStdString();
-    OriginFile* selected = nullptr;
-    for(OriginFile* of : favorites){
-        if(of->getName() == fileName){
-            selected = of;
-            break;
-        }
-    }
+    QVariant data = item->data(Qt::UserRole);
 
-    if(selected != nullptr){
-        currentDirectory = selected;
-        refreshWindow();
+    if (data.isValid()) {
+        OriginFile* selected = data.value<OriginFile*>();
+
+        if (selected != nullptr) {
+            currentDirectory = selected;
+            refreshWindow();
+
+            on_listWidget_itemClicked(item);
+        }
     }
 }
 
@@ -897,47 +1077,72 @@ bool MainWindow::isChild(OriginFile* destination, OriginFile* dragged){
 
 bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
     if (obj == ui->listWidget) {
-        if (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove) {
-            QDropEvent *dragEvent = static_cast<QDropEvent*>(event);
-            QListWidgetItem *targetItem = ui->listWidget->itemAt(dragEvent->position().toPoint());
+
+        if (event->type() == QEvent::DragEnter) {
+            QDragEnterEvent *dragEvent = static_cast<QDragEnterEvent*>(event);
+            dragEvent->acceptProposedAction();
+            return true;
+        }
+
+        if (event->type() == QEvent::DragMove) {
+            QDragMoveEvent *dragEvent = static_cast<QDragMoveEvent*>(event);
+            QPoint pos = dragEvent->position().toPoint();
+            QListWidgetItem *targetItem = ui->listWidget->itemAt(pos);
 
             if (targetItem) {
                 OriginFile* targetFile = findFileInCurrentDir(targetItem->text().toStdString());
-                if (targetFile && targetFile->getIsDirectory() && targetItem != ui->listWidget->currentItem()) {
+                if (targetFile && targetFile->getIsDirectory() &&
+                    targetItem != ui->listWidget->currentItem()) {
                     dragEvent->acceptProposedAction();
-                    return true;
+                } else {
+                    dragEvent->ignore();
                 }
+            } else {
+                dragEvent->ignore();
             }
-
-            dragEvent->ignore();
             return true;
         }
 
         if (event->type() == QEvent::Drop) {
             QDropEvent *dropEvent = static_cast<QDropEvent*>(event);
+            QPoint pos = dropEvent->position().toPoint();
 
             QListWidgetItem* itemDrag = ui->listWidget->currentItem();
-            QListWidgetItem *itemDestination = ui->listWidget->itemAt(dropEvent->position().toPoint());
+            QListWidgetItem* itemDestination = ui->listWidget->itemAt(pos);
 
-            if(!itemDrag || !itemDestination || itemDestination == itemDrag) {
+            if (!itemDrag || !itemDestination || itemDestination == itemDrag) {
+                dropEvent->ignore();
                 return true;
             }
 
-            OriginFile* fileToMove = findFileInCurrentDir(itemDrag->text().toStdString());
-            OriginFile* folderDestination = findFileInCurrentDir(itemDestination->text().toStdString());
+            string dragName = itemDrag->text().toStdString();
+            string destName = itemDestination->text().toStdString();
 
-            if(folderDestination && folderDestination->getIsDirectory()){
+            if (dragName == destName) {
+                dropEvent->ignore();
+                return true;
+            }
+
+            OriginFile* fileToMove = findFileInCurrentDir(dragName);
+            OriginFile* folderDestination = findFileInCurrentDir(destName);
+
+            if (folderDestination && folderDestination->getIsDirectory() && fileToMove) {
+                string safeName = verifyName(fileToMove->getName(), folderDestination);
+                fileToMove->setName(safeName);
                 if (execMovement(fileToMove, folderDestination)) {
                     dropEvent->acceptProposedAction();
                     refreshWindow();
+                } else {
+                    dropEvent->ignore();
                 }
+            } else {
+                dropEvent->ignore();
             }
             return true;
         }
     }
     return QMainWindow::eventFilter(obj, event);
 }
-
 
 
 bool MainWindow::execMovement(OriginFile* fileToMove, OriginFile*folderDestination){
@@ -1032,13 +1237,22 @@ void MainWindow::on_searchButton_clicked()
     vector<OriginFile*> search = searchFileTree(root, text);
 
     if(search.empty()){
-        QMessageBox::information(this, "No results",
-                                 "The System didn't find any files or directories.");
+        QMessageBox::information(this, "No results", "The System didn't find any files or directories.");
         refreshWindow();
     }else{
     displaySearchResults(search);
     }
 }
 
+bool MainWindow::isValidName(QString newName, OriginFile* parent) {
+    string nameStr = newName.toStdString();
 
+    if (nameStr.empty()) return false;
+
+    if (parent->searchFileDir(nameStr) != nullptr) {
+        return false;
+    }
+
+    return true;
+}
 

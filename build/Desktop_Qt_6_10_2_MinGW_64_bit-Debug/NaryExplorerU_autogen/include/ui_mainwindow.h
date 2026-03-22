@@ -63,7 +63,9 @@ public:
     QVBoxLayout *verticalLayout_2;
     QLabel *labelFav;
     QListWidget *favoriteList;
+    QHBoxLayout *horizontalLayout;
     QPushButton *recycleButton;
+    QLabel *label;
     QListWidget *listWidget;
     QVBoxLayout *verticalLayout_5;
     QLabel *iconlabel;
@@ -255,10 +257,27 @@ public:
 
         verticalLayout_2->addWidget(favoriteList);
 
+        horizontalLayout = new QHBoxLayout();
+        horizontalLayout->setObjectName("horizontalLayout");
         recycleButton = new QPushButton(centralwidget);
         recycleButton->setObjectName("recycleButton");
+        QIcon icon8(QIcon::fromTheme(QIcon::ThemeIcon::EditDelete));
+        recycleButton->setIcon(icon8);
 
-        verticalLayout_2->addWidget(recycleButton);
+        horizontalLayout->addWidget(recycleButton);
+
+        label = new QLabel(centralwidget);
+        label->setObjectName("label");
+        QFont font1;
+        font1.setFamilies({QString::fromUtf8("Microsoft PhagsPa")});
+        font1.setPointSize(12);
+        font1.setBold(true);
+        label->setFont(font1);
+
+        horizontalLayout->addWidget(label);
+
+
+        verticalLayout_2->addLayout(horizontalLayout);
 
 
         horizontalLayout_6->addLayout(verticalLayout_2);
@@ -272,6 +291,8 @@ public:
         listWidget->setAutoFillBackground(false);
         listWidget->setFrameShape(QFrame::Shape::VLine);
         listWidget->setProperty("showDropIndicator", QVariant(true));
+        listWidget->setDragEnabled(true);
+        listWidget->setDragDropMode(QAbstractItemView::DragDropMode::DragDrop);
         listWidget->setResizeMode(QListView::ResizeMode::Fixed);
         listWidget->setLayoutMode(QListView::LayoutMode::SinglePass);
         listWidget->setSpacing(0);
@@ -289,10 +310,10 @@ public:
 
         plainTextEdit_2 = new QPlainTextEdit(centralwidget);
         plainTextEdit_2->setObjectName("plainTextEdit_2");
-        QFont font1;
-        font1.setFamilies({QString::fromUtf8("Microsoft PhagsPa")});
-        font1.setPointSize(11);
-        plainTextEdit_2->setFont(font1);
+        QFont font2;
+        font2.setFamilies({QString::fromUtf8("Microsoft PhagsPa")});
+        font2.setPointSize(11);
+        plainTextEdit_2->setFont(font2);
         plainTextEdit_2->setReadOnly(true);
 
         verticalLayout_5->addWidget(plainTextEdit_2);
@@ -345,7 +366,8 @@ public:
         iconlistButton->setText(QString());
         bigiconButton->setText(QString());
         labelFav->setText(QCoreApplication::translate("MainWindow", "Favorites", nullptr));
-        recycleButton->setText(QCoreApplication::translate("MainWindow", "Recycle Bin", nullptr));
+        recycleButton->setText(QString());
+        label->setText(QCoreApplication::translate("MainWindow", "Recycle Bin", nullptr));
         iconlabel->setText(QString());
     } // retranslateUi
 
